@@ -39,7 +39,12 @@ namespace Mirage.SocketLayer
         private int _next = -1;
         private int _created = 0;
 
-        public PoolMetrics Metrics => new PoolMetrics(_next + 1, _created, _maxPoolSize);
+        public PoolMetrics Metrics => new PoolMetrics(CountInPool, _created, _maxPoolSize);
+
+        /// <summary>
+        /// Number of items currently in the pool, ready to be taken without creating new ones
+        /// </summary>
+        public int CountInPool => _next + 1;
 
         private OverMaxLog _overMaxLog = new OverMaxLog();
 
@@ -144,6 +149,34 @@ namespace Mirage.SocketLayer
                 _created--;
                 return false;
             }
+        }
+
+        /// <summary>
+        /// Call when items were created outside of the pool (eg InstantiateAsync), so Created count stays correct.
+        /// Items can be used directly, and returned with Put later like normal
+        /// </summary>
+        /// <param name="count">number of items created</param>
+        public void AddCreated(int count)
+        {
+            _created += count;
+            _overMaxLog.CheckLimit(this);
+        }
+
+        /// <summary>
+        /// Removes all items currently in the pool. Items that have been taken are not affected.
+        /// </summary>
+        /// <param name="onRemove">called for each removed item, use it to clean up items not handled by GC, eg Destroy GameObjects</param>
+        public void Clear(Action<T> onRemove = null)
+        {
+            for (var i = 0; i <= _next; i++)
+            {
+                onRemove?.Invoke(_pool[i]);
+                _pool[i] = null;
+            }
+
+            // removed items are no longer tracked by pool, same as Put when full
+            _created -= CountInPool;
+            _next = POOL_EMPTY;
         }
 
         public delegate T CreateNewItemNoCount(Pool<T> pool);
