@@ -1,3 +1,10 @@
+# [159.8.0](https://github.com/MirageNet/Mirage/compare/v159.7.0...v159.8.0) (2026-12-01)
+
+
+### Features
+
+* adding CountInPool, Clear and AddCreated to Pool ([a972cf0](https://github.com/MirageNet/Mirage/commit/a972cf0197dadf21f46b0bb693b9fdda2f1839bc))
+
 # [159.7.0](https://github.com/MirageNet/Mirage/compare/v159.6.0...v159.7.0) (2026-11-24)
 
 
