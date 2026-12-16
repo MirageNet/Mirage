@@ -741,6 +741,11 @@ namespace Mirage
 
             var prefab = handler.Prefab;
 
+            // registered prefab should be an asset, if it was destroyed then something has destroyed an asset at runtime (or a scene object was registered)
+            // throw here so the error says which prefab, instead of a MissingReferenceException with no info further down
+            if (prefab == null)
+                throw new SpawnObjectException($"Registered prefab was destroyed. prefabHash={msg.PrefabHash}, netId={msg.NetId}, prefabName={handler.PrefabName}");
+
             if (logger.LogEnabled()) logger.Log($"[ClientObjectManager] Instantiate Prefab for netid:{msg.NetId}, hash:{msg.PrefabHash.Value}, prefab:{prefab.name}");
 
             // we need to set position and rotation here incase that their values are used from awake/onenable
@@ -939,6 +944,11 @@ namespace Mirage
     public class SpawnHandler
     {
         public readonly NetworkIdentity Prefab;
+        /// <summary>
+        /// Name of <see cref="Prefab"/> when it was registered.
+        /// <para>Stored so errors can still name the prefab after it is destroyed (name can't be read from a destroyed object)</para>
+        /// </summary>
+        public readonly string PrefabName;
 
         public readonly SpawnHandlerDelegate Handler;
         public readonly SpawnHandlerAsyncDelegate HandlerAsync;
@@ -948,6 +958,7 @@ namespace Mirage
         public SpawnHandler(NetworkIdentity prefab)
         {
             Prefab = prefab ?? throw new ArgumentNullException(nameof(prefab));
+            PrefabName = prefab.name;
         }
 
         public SpawnHandler(SpawnHandlerDelegate spawnHandler, UnSpawnDelegate unspawnHandler)
@@ -960,6 +971,7 @@ namespace Mirage
         public SpawnHandler(NetworkIdentity prefab, SpawnHandlerDelegate spawnHandler, UnSpawnDelegate unspawnHandler)
         {
             Prefab = prefab ?? throw new ArgumentNullException(nameof(prefab));
+            PrefabName = prefab.name;
             Handler = spawnHandler ?? throw new ArgumentNullException(nameof(spawnHandler));
             // unspawn is allowed to be null
             UnspawnHandler = unspawnHandler;
@@ -975,6 +987,7 @@ namespace Mirage
         public SpawnHandler(NetworkIdentity prefab, SpawnHandlerAsyncDelegate spawnHandlerAsync, UnSpawnDelegate unspawnHandler)
         {
             Prefab = prefab ?? throw new ArgumentNullException(nameof(prefab));
+            PrefabName = prefab.name;
             HandlerAsync = spawnHandlerAsync ?? throw new ArgumentNullException(nameof(spawnHandlerAsync));
             // unspawn is allowed to be null
             UnspawnHandler = unspawnHandler;
