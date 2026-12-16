@@ -1,3 +1,10 @@
+## [159.8.1](https://github.com/MirageNet/Mirage/compare/v159.8.0...v159.8.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* adding improved error for SpawnPrefab if prefab has been destroyed ([3e4b54a](https://github.com/MirageNet/Mirage/commit/3e4b54a22ff16ae9e29bfbe6dab2dffb23f55fed))
+
 # [159.8.0](https://github.com/MirageNet/Mirage/compare/v159.7.0...v159.8.0) (2026-12-01)
 
 
